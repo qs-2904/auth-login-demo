@@ -4,6 +4,8 @@
 
 去掉菜品、订单、购物车等业务代码，共 24 个 Java 文件，读完大约需要 2 小时。
 
+> 统一响应状态码：`200` 成功，`400` 参数错误（如空用户名），`4001` 认证失败（如密码错误），`401` 登录已失效。状态码定义在 `ResultCode` 枚举中，由 `Result` 和 `GlobalExceptionHandler` 统一使用。
+
 ---
 
 ## 一、这个包里有什么
@@ -20,7 +22,8 @@
     │   ├── AuthApplication.java          启动类
     │   ├── common/
     │   │   ├── Result.java               统一响应格式 {code, msg, data}
-    │   │   ├── BusinessException.java    业务异常
+    │   │   ├── ResultCode.java           ★ 统一状态码枚举（200/400/4001/401…）
+    │   │   ├── BusinessException.java    业务异常（可携带业务码）
     │   │   ├── GlobalExceptionHandler.java  全局异常处理
     │   │   ├── JwtUtil.java              ★ 令牌签发与校验（双密钥）
     │   │   └── BaseContext.java          ★ ThreadLocal 身份上下文
@@ -96,7 +99,7 @@ curl -X POST http://localhost:8090/admin/login \
 
 ```json
 {
-  "code": 1,
+  "code": 200,
   "msg": "登录成功",
   "data": {
     "token": "eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTU2MjI1OTYsImV4cCI6MTc5NjIyNzM5Nn0.YbrP0DvUMWtCqRiurA69Z3B9mTmHY9a6CUhISSxXVsM",

@@ -7,12 +7,13 @@ import java.io.Serializable;
 /**
  * 统一响应结果
  *
- * 约定三个状态码，全项目通用：
- *   code = 1    成功
- *   code = 0    业务失败（参数错、密码错、账号禁用……），msg 里放给用户看的原因
- *   code = 401  未登录 / 登录已失效，前端据此跳回登录页
+ * 全项目使用 ResultCode 中定义的状态码：
+ *   code = 200   成功
+ *   code = 400   参数错误（例如空用户名）
+ *   code = 4001  认证失败（例如密码错误）
+ *   code = 401   未登录 / 登录已失效，前端据此跳回登录页
  *
- * 为什么要统一？前端只需要判断 code，不用为每个接口写一套错误处理。
+ * 前端只需要判断 code，不用为每个接口写一套错误处理。
  */
 @Data
 public class Result<T> implements Serializable {
@@ -22,33 +23,38 @@ public class Result<T> implements Serializable {
     private T data;
 
     public static <T> Result<T> success() {
+        return success(ResultCode.SUCCESS.getMsg());
+    }
+
+    public static <T> Result<T> success(String msg) {
         Result<T> r = new Result<>();
-        r.code = 1;
-        r.msg = "操作成功";
+        r.code = ResultCode.SUCCESS.getCode();
+        r.msg = msg;
         return r;
     }
 
     public static <T> Result<T> success(T data) {
-        Result<T> r = new Result<>();
-        r.code = 1;
-        r.msg = "操作成功";
+        Result<T> r = success(ResultCode.SUCCESS.getMsg());
         r.data = data;
         return r;
     }
 
     public static <T> Result<T> success(String msg, T data) {
-        Result<T> r = new Result<>();
-        r.code = 1;
-        r.msg = msg;
+        Result<T> r = success(msg);
         r.data = data;
         return r;
     }
 
     public static <T> Result<T> error(String msg) {
-        Result<T> r = new Result<>();
-        r.code = 0;
-        r.msg = msg;
-        return r;
+        return error(ResultCode.PARAM_ERROR, msg);
+    }
+
+    public static <T> Result<T> error(ResultCode resultCode) {
+        return error(resultCode, resultCode.getMsg());
+    }
+
+    public static <T> Result<T> error(ResultCode resultCode, String msg) {
+        return error(resultCode.getCode(), msg);
     }
 
     public static <T> Result<T> error(Integer code, String msg) {

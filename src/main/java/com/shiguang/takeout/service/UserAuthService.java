@@ -2,6 +2,7 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.UserLoginDTO;
 import com.shiguang.takeout.entity.User;
 import com.shiguang.takeout.mapper.UserMapper;
@@ -58,7 +59,7 @@ public class UserAuthService {
     public UserLoginVO login(UserLoginDTO dto) {
         // ① 校验验证码
         if (!demoCode.equals(dto.getCode())) {
-            throw new BusinessException("验证码不正确");
+            throw new BusinessException(ResultCode.AUTH_FAILED, "验证码不正确");
         }
 
         // ② 按手机号查人

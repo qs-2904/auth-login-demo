@@ -4,7 +4,7 @@
 #  用法：
 #    1. 先启动 AuthApplication（端口 8090）
 #    2. 按顺序点每条请求左边的 ▶
-#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+#    3. 先点第 1 条登录：token 会自动写入 adminToken 变量（不用手动复制）
 #    4. 再点第 2 条，观察「带令牌」和「不带令牌」的区别
 #
 #  没有 IDEA 也可以用 curl，每条请求下面都附了 curl 命令
@@ -12,9 +12,9 @@
 
 @host = http://localhost:8090
 
-# 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
-@adminToken = 请替换成登录返回的token
-@userToken = 请替换成用户登录返回的token
+# adminToken / userToken 都不用手动粘贴：
+#   第 1 条管理端登录成功 → 响应脚本自动写入全局变量 adminToken
+#   第 13 条用户端登录成功 → 响应脚本自动写入全局变量 userToken
 
 
 ### 1. 管理端登录 —— 账号密码正确
@@ -25,6 +25,10 @@ Content-Type: application/json
   "username": "admin",
   "password": "123456"
 }
+
+> {%
+    client.global.set("adminToken", response.body.data.token);
+%}
 
 # curl:
 # curl -X POST http://localhost:8090/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"
@@ -146,6 +150,10 @@ Content-Type: application/json
   "code": "123456"
 }
 
+> {%
+    client.global.set("userToken", response.body.data.token);
+%}
+
 
 ### 14. 用户端登录 —— 第二次（同一个手机号）
 # 期望：code=200，msg=登录成功，isNewUser=false
@@ -182,7 +190,13 @@ GET {{host}}/user/info
 token: {{adminToken}}
 
 
-### 18. 管理端登录 —— 空用户名（统一响应校验）
+### 18. 根据ID查询员工信息
+# 期望：code=200，data 里是 id=3 的员工，password 已被置为 null
+GET {{host}}/admin/employee/3
+token: {{adminToken}}
+
+
+### 19. 管理端登录 —— 空用户名（统一响应校验）
 # 期望：code=400，msg=请输入账号
 # @Valid 校验失败，由 GlobalExceptionHandler 统一转成 Result.error(400, msg)
 POST {{host}}/admin/login

@@ -4,6 +4,8 @@ import com.shiguang.takeout.common.Result;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,5 +44,22 @@ public class EmployeeController {
     public Result<Void> save(@RequestBody Employee employee) {
         employeeService.save(employee);
         return Result.success("账号创建成功", null);
+    }
+
+    /**
+     * 根据 ID 查询员工信息
+     *
+     * 请求示例：GET /admin/employee/3
+     * 返回：{ "code": 200, "msg": "操作成功", "data": { ... "password": null ... } }
+     *
+     * 类上的 @RequestMapping("/admin") + 方法上的 /employee/{id} 拼成完整路径；
+     * {id} 占位符由 @PathVariable 绑定到参数 Long id。
+     *
+     * 返回里 password 是 null —— Service 查出员工后已经把密码哈希抹掉了，
+     * 哈希值属于敏感信息，不能随接口下发。
+     */
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        return Result.success(employeeService.getById(id));
     }
 }

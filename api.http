@@ -207,3 +207,27 @@ Content-Type: application/json
   "password": "123456"
 }
 
+
+### 20. 员工列表 —— 两个条件都不传（全查）
+# 期望：code=200，不生成 where，查出 employee 表全部员工
+GET {{host}}/admin/employees
+token: {{adminToken}}
+
+
+### 21. 员工列表 —— 只传 name（模糊查询）
+# 期望：code=200，只拼 name like '%王%'，不拼 status 条件
+GET {{host}}/admin/employees?name=王
+token: {{adminToken}}
+
+
+### 22. 员工列表 —— 只传 status（等值查询）
+# 期望：code=200，只拼 status = 1，不拼 name 条件
+GET {{host}}/admin/employees?status=1
+token: {{adminToken}}
+
+
+### 23. 员工列表 —— 两个条件都传（同时生效）
+# 期望：code=200，name like '%王%' 且 status = 1
+GET {{host}}/admin/employees?name=王&status=1
+token: {{adminToken}}
+

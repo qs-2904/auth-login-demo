@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -61,5 +64,23 @@ public class EmployeeController {
     @GetMapping("/employee/{id}")
     public Result<Employee> getById(@PathVariable Long id) {
         return Result.success(employeeService.getById(id));
+    }
+
+    /**
+     * 按条件查询员工列表（两个参数都可选）
+     *
+     * 四种情况：
+     *   ① 都不传        → GET /admin/employees          → 不生成 where，全查
+     *   ② 只传 name     → GET /admin/employees?name=王   → 只拼 name like '%王%'
+     *   ③ 只传 status   → GET /admin/employees?status=1  → 只拼 status = 1
+     *   ④ 两个都传      → GET /admin/employees?name=王&status=1 → 两个条件同时生效
+     *
+     * required = false 让不传参数时绑定为 null，Mapper XML 里的 <if> 据此决定是否拼条件。
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
     }
 }

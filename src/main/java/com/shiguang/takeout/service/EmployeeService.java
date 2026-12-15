@@ -13,6 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
+
 /**
  * 管理端账号业务：登录、新增账号、改密码
  */
@@ -68,6 +70,16 @@ public class EmployeeService {
             e.setPassword(null);
         }
         return e;
+    }
+
+    /**
+     * 按可选条件查员工列表：name 为 null/空串就不拼模糊条件，status 为 null 就不拼等值条件。
+     * 返回前同样逐条抹掉密码哈希，避免列表接口泄露敏感信息。
+     */
+    public List<Employee> list(String name, Integer status) {
+        List<Employee> employees = employeeMapper.list(name, status);
+        employees.forEach(e -> e.setPassword(null));
+        return employees;
     }
 
     /**

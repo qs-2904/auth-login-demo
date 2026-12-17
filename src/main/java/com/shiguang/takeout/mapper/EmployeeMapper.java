@@ -33,4 +33,7 @@ public interface EmployeeMapper {
 
     /** 按可选条件查列表：name 模糊、status 等值，SQL 由 Mapper.xml 的 <where>+<if> 动态拼接 */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
+
+    /** 批量停用：把 ids 里的账号 status 置 0，SQL 由 <foreach> 拼 in (...) */
+    int disableByIds(@Param("ids") List<Long> ids);
 }

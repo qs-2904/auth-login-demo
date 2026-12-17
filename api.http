@@ -231,3 +231,10 @@ token: {{adminToken}}
 GET {{host}}/admin/employees?name=王&status=1
 token: {{adminToken}}
 
+### 24. 批量停用员工（批量更新）
+# 期望：code=200，msg=成功停用 2 个账号；id=2、3 的 status 变为 0，再登录会被拒绝
+PUT {{host}}/admin/employees/disable
+token: {{adminToken}}
+Content-Type: application/json
+
+[2, 3]

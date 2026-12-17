@@ -83,6 +83,19 @@ public class EmployeeService {
     }
 
     /**
+     * 批量停用：把传入的 id 对应的账号 status 置 0。
+     * 空数组直接拒绝，避免 <foreach> 拼出 in () 这种非法 SQL。
+     *
+     * @return 实际更新的行数
+     */
+    public int disable(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("请至少选择一个要停用的账号");
+        }
+        return employeeMapper.disableByIds(ids);
+    }
+
+    /**
      * 新增账号（管理端的「注册」）
      *
      * 三个关键动作：
